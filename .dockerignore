@@ -1,0 +1,9 @@
+.git
+.env
+.idea
+backend/target
+frontend/node_modules
+frontend/dist
+output
+.playwright-cli
+*.pdf

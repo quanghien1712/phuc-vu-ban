@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: phucvuban
+      POSTGRES_USER: phucvuban
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U phucvuban -d phucvuban]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/phucvuban
+      SPRING_DATASOURCE_USERNAME: phucvuban
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      APP_DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      APP_DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      APP_PAYMENT_BIN: ${VIETQR_BIN:-}
+      APP_PAYMENT_ACCOUNT: ${VIETQR_ACCOUNT:-}
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres:
